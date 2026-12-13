@@ -51,7 +51,12 @@
   const activeColor = () =>
     getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#047857'
 
+  // Les points des gares vivent dans un calque au-dessus des tracés (overlayPane, z-index 400) :
+  // sinon les tracés, ajoutés ou redessinés après, passent par-dessus et captent les clics
+  const STATIONS_PANE = 'stations'
+
   const routeStyle = (isSelected: boolean) => ({
+    interactive: false,
     color: isSelected ? activeColor() : ROUTE_COLOR,
     weight: isSelected ? 4 : 1.5,
     opacity: isSelected ? 1 : 0.3
@@ -85,6 +90,9 @@
             fadeAnimation: false,
             markerZoomAnimation: false
           }).setView([46.603354, 1.888334], 6)
+
+          const stationsPane = map.createPane(STATIONS_PANE)
+          stationsPane.style.zIndex = '450'
 
 
           L.tileLayer(TILE_URL, {
@@ -120,6 +128,7 @@
 
     if (departureCoords) {
       const departureMarker = L.circleMarker([departureCoords.lat, departureCoords.lng], {
+        pane: STATIONS_PANE,
         radius: 9,
         fillColor: DEPARTURE_COLOR,
         color: 'white',
@@ -145,6 +154,7 @@
         const metadata = getStationMetadata(destination)
 
         const marker = L.circleMarker([coords.lat, coords.lng], {
+          pane: STATIONS_PANE,
           radius: 7,
           fillColor: markerColor,
           color: 'white',
