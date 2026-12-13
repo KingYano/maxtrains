@@ -100,13 +100,13 @@ export const useSearchStore = defineStore('search', () => {
   }
 
   const saveToStorage = () => {
-    if (process.client) {
+    if (import.meta.client) {
       localStorage.setItem('maxtrains-search-history', JSON.stringify(searchHistory.value))
     }
   }
   
   const loadFromStorage = () => {
-    if (process.client) {
+    if (import.meta.client) {
       const saved = localStorage.getItem('maxtrains-search-history')
       if (saved) {
         try {

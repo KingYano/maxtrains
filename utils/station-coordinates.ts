@@ -166,5 +166,38 @@ export const staticCoordinates: Record<string, { lat: number; lng: number }> = {
   "BRUXELLES MIDI": { lat: 50.836, lng: 4.336 },
   "VENDOME VILLIERS SUR LOIR": { lat: 47.793, lng: 1.069 },
   "FRESNES AU MONT": { lat: 49.372, lng: 5.515 },
-  "LEROUVILLE CENTRE": { lat: 48.787, lng: 5.893 }
+  "LEROUVILLE CENTRE": { lat: 48.787, lng: 5.893 },
+
+  // Gares TGVmax ajoutées le 13/12/2026 : coordonnées du référentiel SNCF « gares-de-voyageurs »
+  "AIME LA PLAGNE": { lat: 45.5544, lng: 6.648646 }, // Aime - La Plagne
+  "ALBERTVILLE": { lat: 45.672977, lng: 6.383167 }, // Albertville
+  "BELLEGARDE SUR VALSERINE GARE": { lat: 46.109425, lng: 5.823483 }, // Bellegarde-sur-Valserine
+  "BOULOGNE VILLE": { lat: 50.7157, lng: 1.60964 }, // Boulogne-sur-Mer
+  "BOURG SAINT MAURICE": { lat: 45.619036, lng: 6.771273 }, // Bourg-Saint-Maurice
+  "BRIANCON": { lat: 44.889853, lng: 6.633007 }, // Briançon
+  "CALAIS FRETHUN": { lat: 50.901221, lng: 1.810891 }, // Calais - Fréthun
+  "DOLE VILLE": { lat: 47.096084, lng: 5.488105 }, // Dole
+  "EMBRUN": { lat: 44.567008, lng: 6.496773 }, // Embrun
+  "GAP": { lat: 44.563693, lng: 6.085638 }, // Gap
+  "HYERES": { lat: 43.108867, lng: 6.124223 }, // Hyères
+  "ISSOUDUN": { lat: 46.948763, lng: 1.985834 }, // Issoudun
+  "L'ARGENTIERE LES ECRINS": { lat: 44.7909802, lng: 6.5564162 }, // L'Argentière Les Écrins
+  "LANDRY": { lat: 45.5741713, lng: 6.7338182 }, // Landry
+  "LE HAVRE": { lat: 49.492996, lng: 0.125677 }, // Le Havre
+  "LIBOURNE": { lat: 44.915888, lng: -0.236344 }, // Libourne
+  "LUXEMBOURG": { lat: 49.5999, lng: 6.1342 }, // Gare de Luxembourg (hors référentiel SNCF)
+  "MANTES LA JOLIE": { lat: 48.98984, lng: 1.70337 }, // Mantes-la-Jolie
+  "MASSY PALAISEAU": { lat: 48.7264211, lng: 2.2575281 }, // Massy - Palaiseau
+  "MONTBARD": { lat: 47.618747, lng: 4.33616 }, // Montbard
+  "MONTDAUPHIN GUILLESTRE": { lat: 44.6746283, lng: 6.6156027 }, // Mont-Dauphin - Guillestre
+  "MOUTIERS SALINS BRIDES LES BAINS": { lat: 45.486344, lng: 6.531425 }, // Moûtiers - Salins - Brides-les-Bains
+  "NURIEUX GARE": { lat: 46.1842195, lng: 5.5327486 }, // Nurieux-Volognat
+  "REDON": { lat: 47.652004, lng: -2.08777 }, // Redon
+  "ROUEN RIVE DROITE": { lat: 49.448764, lng: 1.094087 }, // Rouen Rive Droite
+  "SARREBOURG": { lat: 48.73808, lng: 7.05285 }, // Sarrebourg
+  "SAVERNE": { lat: 48.7444606, lng: 7.3620802 }, // Saverne
+  "VALENCE TGV AUVERGNE RHONE ALPES": { lat: 44.991545, lng: 4.978703 }, // Valence TGV Rhône-Alpes Sud
+  "VERSAILLES CHANTIERS": { lat: 48.7958264, lng: 2.1358827 }, // Versailles Chantiers
+  "VEYNES DEVOLUY": { lat: 44.5320046, lng: 5.815764 }, // Veynes Dévoluy
+  "VITRE": { lat: 48.122671, lng: -1.211754 }, // Vitré
 }

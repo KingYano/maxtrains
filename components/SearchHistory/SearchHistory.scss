@@ -1,151 +1,157 @@
-@use '~/assets/scss/variables' as *;
-
+// Historique replié : un bouton dans le billet de recherche, la liste dans un menu.
 .search-history {
-  background: get-color(bg-primary);
-  border: 1px solid get-color(border-color);
-  border-radius: get-radius(lg);
-  padding: get-spacing(xl);
-  margin-bottom: get-spacing(xl);
+  position: relative;
+}
+
+.history-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  background: none;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, var(--on-ticket) 40%, transparent);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background: color-mix(in srgb, var(--on-ticket) 14%, transparent);
+  }
+}
+
+.history-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--on-ticket);
+  color: var(--ticket);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-panel {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(380px, calc(100vw - 72px));
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow);
+
+  :focus-visible {
+    outline-color: var(--accent);
+  }
 }
 
 .history-header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: get-spacing(md);
+  align-items: baseline;
+  gap: 12px;
+  padding: 6px 8px 8px;
 }
 
 .history-title {
-  display: flex;
-  align-items: center;
-  gap: get-spacing(sm);
-  font-size: get-font-size(lg);
-  font-weight: 600;
-  color: get-color(text-primary);
   margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .btn-clear-header {
+  padding: 0;
   background: none;
-  border: 1px solid get-color(border-color);
-  color: get-color(text-secondary);
-  padding: get-spacing(xs) get-spacing(sm);
-  border-radius: get-radius(base);
-  cursor: pointer;
-  font-size: get-font-size(sm);
-  display: inline-flex;
-  align-items: center;
-  gap: get-spacing(xs);
-  transition: all 0.2s ease;
+  border: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 
   &:hover {
-    border-color: get-color(error);
-    color: get-color(error);
+    color: var(--text);
   }
 }
 
 .history-list {
-  display: flex;
-  flex-direction: column;
-  gap: get-spacing(sm);
-  margin-bottom: get-spacing(md);
-  max-height: 225px;
-  overflow-y: auto;
-  padding-right: get-spacing(xs);
-  
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: get-color(bg-hover);
-    border-radius: 2px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: get-color(border-color);
-    border-radius: 2px;
-    
-    &:hover {
-      background: get-color(text-muted);
-    }
-  }
-  
-  scrollbar-width: thin;
-  scrollbar-color: get-color(border-color) get-color(bg-hover);
+  display: grid;
+  max-height: 296px;
+  overflow: hidden auto;
 }
 
 .history-item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: get-spacing(sm);
-  background: get-color(bg-hover);
-  border-radius: get-radius(md);
-  cursor: pointer;
-  transition: all 0.2s ease;
+  min-width: 0;
+  border-radius: 10px;
 
   &:hover {
-    background: get-color(success-bg);
-    transform: translateX(4px);
+    background: var(--hover);
   }
 }
 
-.history-content {
+.history-main {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: get-spacing(xs);
-}
-
-.history-route {
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: get-spacing(sm);
-  font-weight: 500;
-  color: get-color(text-primary);
+  gap: 6px;
+  padding: 8px;
+  background: none;
+  border: 0;
+  font-size: 0.87rem;
+  text-align: left;
+
+  strong,
+  .history-arrival {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  i {
+    color: var(--muted);
+  }
 }
 
 .history-date {
-  display: flex;
-  align-items: center;
-  gap: get-spacing(xs);
-  font-size: get-font-size(base);
-  color: get-color(text-secondary);
+  margin-left: auto;
+  padding-left: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
 }
 
 .history-remove {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-right: 3px;
   background: none;
-  border: none;
-  cursor: pointer;
-  padding: get-spacing(sm);
-  border-radius: get-radius(base);
-  color: get-color(text-muted);
-  transition: all 0.2s ease;
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted);
 
   &:hover {
-    background: get-color(error-bg);
-    color: get-color(error);
+    background: var(--surface);
+    color: var(--text);
   }
 }
 
-@media (max-width: 768px) {
-  .history-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: get-spacing(sm);
-  }
-  
-  .history-item {
-    padding: get-spacing(sm);
-  }
-  
-  .history-route {
-    font-size: get-font-size(base);
-  }
-  
-  .btn-clear-header {
-    font-size: get-font-size(xs);
-    padding: get-spacing(xs) get-spacing(sm);
+@media (max-width: 560px) {
+  .history-panel {
+    right: auto;
+    left: 0;
   }
 }

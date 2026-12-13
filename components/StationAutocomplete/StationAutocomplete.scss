@@ -1,88 +1,63 @@
-@use '~/assets/scss/variables' as *;
-
 .autocomplete-container {
   position: relative;
   width: 100%;
 }
 
-
 .autocomplete-suggestions {
   position: absolute;
-  top: 100%;
+  z-index: 1000;
+  top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: var(--bg-primary);
-  border: 2px solid var(--border-color);
-  border-top: none;
-  border-radius: 0 0 get-radius(lg) get-radius(lg);
-  box-shadow: var(--shadow-medium);
   max-height: 300px;
-  overflow-y: auto;
-  z-index: 1000;
-  backdrop-filter: blur(20px);
-  overflow-x: hidden;
+  overflow: hidden auto;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow);
 }
 
 .autocomplete-suggestion {
-  padding: get-spacing(sm) get-spacing(md);
-  cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-light);
-  transition: all 0.2s ease;
-  position: relative;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
 
   &:hover,
   &.selected {
-    background: var(--bg-hover);
-    transform: translateX(4px);
-  }
-
-  &.selected {
-    background: var(--bg-hover);
-    border-left: 3px solid var(--primary-color);
+    background: var(--hover);
   }
 }
 
 .station-info {
   flex: 1;
+  min-width: 0;
 }
 
 .station-name {
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 2px;
+  font-size: 0.93rem;
+  font-weight: 500;
 }
 
-
 .station-icon {
-  font-size: 18px;
-  opacity: 0.6;
+  color: var(--muted);
+  font-size: 1rem;
 }
 
 .no-results {
-  padding: get-spacing(sm);
-  text-align: center;
-  color: var(--text-secondary);
+  padding: 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
 
   .no-results-content {
     display: flex;
     align-items: center;
-    gap: get-spacing(xs);
     justify-content: center;
+    gap: 6px;
   }
-}
-
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
 }

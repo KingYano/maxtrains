@@ -5,6 +5,7 @@ export interface StationAutocompleteProps {
   placeholder?: string
   disabled?: boolean
   required?: boolean
+  inputId?: string
   class?: string | string[] | Record<string, boolean>
 }
 

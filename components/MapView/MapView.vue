@@ -1,10 +1,13 @@
 <template>
-  <section class="card map-container">
-    <h2 class="map-title">
-      <i class="ri-map-2-line" aria-hidden="true"></i>
-      Carte des destinations
-    </h2>
+  <section class="map-container">
+    <h2 class="map-title">Carte des destinations</h2>
     <div id="map" class="map"></div>
+    <ul class="map-legend" aria-label="Légende de la carte">
+      <li><span class="legend-dot" :style="{ background: CITY_COLOR }"></span>Ville</li>
+      <li v-for="(label, type) in typeLabels" :key="type">
+        <span class="legend-dot" :style="{ background: typeColors[type] }"></span>{{ label }}
+      </li>
+    </ul>
   </section>
 </template>
 
@@ -13,12 +16,15 @@
   import type { TGVMaxAvailability } from '~/types/tgvmax'
   import type { MapViewProps, MapViewEmits } from '~/types/mapview'
   import { staticCoordinates } from '~/utils/station-coordinates'
-  import { getStationMetadata } from '~/utils/station-categories'
+  import { getStationMetadata, typeLabels, typeColors } from '~/utils/station-categories'
   import type { DestinationType } from '~/utils/station-categories'
+  import { formatStationName } from '~/utils/format-station'
 
   const props = defineProps<MapViewProps>()
 
   const emit = defineEmits<MapViewEmits>()
+
+  const { isDark } = useDarkMode()
 
   let map: L.Map | null = null
   const markers: L.Layer[] = []
@@ -26,20 +32,30 @@
   const selectedTrain = ref<TGVMaxAvailability | null>(null)
   const isLoadingCoordinates = ref(false)
 
-  // Fonction pour obtenir la couleur selon le type de destination
+  // Couleurs de la carte : vert de la marque pour les villes et les trajets, une couleur par type pour le reste
+  const CITY_COLOR = '#059669'
+  const ROUTE_COLOR = '#059669'
+  const DEPARTURE_COLOR = '#0e1a14'
+
+  // Fond de carte OpenStreetMap, style humanitaire : palette douce, sans clé d'API.
+  // En mode sombre, les tuiles sont assombries en CSS (voir assets/css/main.css).
+  const TILE_URL = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png'
+
   const getMarkerColor = (destinationName: string): string => {
     const metadata = getStationMetadata(destinationName)
-    if (!metadata) return '#10b981' // Vert par défaut
-
-    const colorMap: Record<DestinationType, string> = {
-      plage: '#3b82f6',          // Bleu pour les plages
-      montagne: '#22c55e',       // Vert pour les montagnes
-      parc_attraction: '#ec4899', // Rose pour les parcs
-      etranger: '#9333ea'        // Violet pour l'étranger
-    }
-
-    return colorMap[metadata.type] || '#10b981'
+    if (!metadata?.type) return CITY_COLOR
+    return typeColors[metadata.type as DestinationType] || CITY_COLOR
   }
+
+  // Le trajet sélectionné prend le vert d'accent du thème courant (plus clair en mode sombre)
+  const activeColor = () =>
+    getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#047857'
+
+  const routeStyle = (isSelected: boolean) => ({
+    color: isSelected ? activeColor() : ROUTE_COLOR,
+    weight: isSelected ? 4 : 1.5,
+    opacity: isSelected ? 1 : 0.3
+  })
 
 
   const getAllCoordinates = async (stationNames: string[]) => {
@@ -71,8 +87,10 @@
           }).setView([46.603354, 1.888334], 6)
 
 
-          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors'
+          L.tileLayer(TILE_URL, {
+            subdomains: 'abc',
+            maxZoom: 19,
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, style <a href="https://www.hotosm.org/">HOT</a>, hébergé par <a href="https://openstreetmap.fr/">OSM France</a>'
           }).addTo(map)
         }
       }, 100)
@@ -102,8 +120,8 @@
 
     if (departureCoords) {
       const departureMarker = L.circleMarker([departureCoords.lat, departureCoords.lng], {
-        radius: 8,
-        fillColor: '#3b82f6',
+        radius: 9,
+        fillColor: DEPARTURE_COLOR,
         color: 'white',
         weight: 3,
         opacity: 1,
@@ -111,7 +129,7 @@
       }).addTo(map)
       
       departureMarker.bindPopup(
-        `<div class="map-popup"><strong>Gare de départ</strong><br/>${departureStation}</div>`,
+        `<div class="map-popup"><span class="popup-type">Gare de départ</span><strong>${formatStationName(departureStation)}</strong></div>`,
         { closeButton: false, className: 'custom-popup' }
       )
       
@@ -127,7 +145,7 @@
         const metadata = getStationMetadata(destination)
 
         const marker = L.circleMarker([coords.lat, coords.lng], {
-          radius: 6,
+          radius: 7,
           fillColor: markerColor,
           color: 'white',
           weight: 2,
@@ -136,10 +154,10 @@
         }).addTo(map)
 
         const trainsCount = props.groupedResults[destination].length
-        const typeLabel = metadata ? ['🏖️ Plage', '⛰️ Montagne', '🎢 Parc', '🌍 Étranger'][['plage', 'montagne', 'parc_attraction', 'etranger'].indexOf(metadata.type)] || '' : ''
+        const typeLabel = metadata?.type ? typeLabels[metadata.type as DestinationType] : ''
         const popupContent = `<div class="map-popup">
-          <strong>${typeLabel}</strong><br/>
-          <strong>${destination}</strong><br/>
+          ${typeLabel ? `<span class="popup-type">${typeLabel}</span>` : ''}
+          <strong>${formatStationName(destination)}</strong>
           <em>${trainsCount} train${trainsCount > 1 ? 's' : ''} disponible${trainsCount > 1 ? 's' : ''}</em>
         </div>`
         marker.bindPopup(
@@ -158,11 +176,7 @@
           const line = L.polyline([
             [departureCoords.lat, departureCoords.lng],
             [coords.lat, coords.lng]
-          ], {
-            color: isSelectedRoute ? '#ef4444' : markerColor,
-            weight: isSelectedRoute ? 6 : 3,
-            opacity: isSelectedRoute ? 0.9 : 0.6
-          }).addTo(map)
+          ], routeStyle(!!isSelectedRoute)).addTo(map)
 
           routeLines.push(line)
         }
@@ -173,6 +187,8 @@
     }
 
 
+    // La carte vit dans une colonne collante : on recalcule sa taille avant de cadrer
+    map.invalidateSize()
     if (bounds.isValid()) {
       map.fitBounds(bounds, { padding: [20, 20] })
     }
@@ -225,22 +241,19 @@
         const isSelectedRoute = selectedTrain.value &&
           selectedTrain.value.arrivalStation.name === destination
 
-        const markerColor = getMarkerColor(destination)
-
         const line = L.polyline([
           [departureCoords.lat, departureCoords.lng],
           [coords.lat, coords.lng]
-        ], {
-          color: isSelectedRoute ? '#ef4444' : markerColor,
-          weight: isSelectedRoute ? 6 : 3,
-          opacity: isSelectedRoute ? 0.9 : 0.6
-        }).addTo(map!)
+        ], routeStyle(!!isSelectedRoute)).addTo(map!)
 
         routeLines.push(line)
       }
     }
   }
 
+
+  // Au changement de thème : trajets redessinés avec le bon vert
+  watch(isDark, () => nextTick(redrawRoutesWithSelection))
 
   defineExpose({
     highlightTrain,

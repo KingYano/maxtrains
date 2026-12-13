@@ -33,33 +33,52 @@ export default defineEventHandler(async (event) => {
   }
 })
 
+// Liste complète des gares TGVmax (origines et destinations), gardée en mémoire 1 h.
+// L'ancienne requête par « facettes » était plafonnée à 100 gares par liste : une partie des gares manquait.
+const STATIONS_URL = 'https://ressources.data.sncf.com/api/explore/v2.1/catalog/datasets/tgvmax/records'
+const STATIONS_CACHE_MS = 60 * 60 * 1000
+let stationsCache: { loadedAt: number; names: string[] } | null = null
+
+async function fetchStationNames(field: 'origine' | 'destination'): Promise<string[]> {
+  const params = new URLSearchParams({
+    select: field,
+    group_by: field,
+    where: 'od_happy_card="OUI"',
+    limit: '1000'
+  })
+  const response = await fetch(`${STATIONS_URL}?${params}`, {
+    headers: { Accept: 'application/json' },
+    signal: AbortSignal.timeout(8000)
+  })
+  if (!response.ok) throw new Error(`TGVmax stations error (${response.status})`)
+
+  const data = await response.json()
+  return (data.results || []).map((record: any) => record[field]).filter(Boolean)
+}
+
+async function getAllStationNames(): Promise<string[]> {
+  if (stationsCache && Date.now() - stationsCache.loadedAt < STATIONS_CACHE_MS) {
+    return stationsCache.names
+  }
+
+  const [origins, destinations] = await Promise.all([
+    fetchStationNames('origine'),
+    fetchStationNames('destination')
+  ])
+  const names = Array.from(new Set([...origins, ...destinations])).sort()
+
+  if (names.length > 0) {
+    stationsCache = { loadedAt: Date.now(), names }
+  }
+  return names
+}
+
 async function getTGVMaxStations(searchQuery: string) {
   try {
-    const originsUrl = `https://ressources.data.sncf.com/api/records/1.0/search/?dataset=tgvmax&rows=0&refine.od_happy_card=OUI&facet=origine`
-    const destinationsUrl = `https://ressources.data.sncf.com/api/records/1.0/search/?dataset=tgvmax&rows=0&refine.od_happy_card=OUI&facet=destination`
-    
-    const [originsResponse, destinationsResponse] = await Promise.all([
-      fetch(originsUrl),
-      fetch(destinationsUrl)
-    ])
-
-    const [originsData, destinationsData] = await Promise.all([
-      originsResponse.json(),
-      destinationsResponse.json()
-    ])
-
-    const allStations = new Set()
-    
-    originsData.facet_groups?.[0]?.facets?.forEach((facet: any) => {
-      allStations.add(facet.name)
-    })
-    
-    destinationsData.facet_groups?.[0]?.facets?.forEach((facet: any) => {
-      allStations.add(facet.name)
-    })
+    const allStations = await getAllStationNames()
 
     const queryLower = searchQuery.toLowerCase()
-    const stationsList = Array.from(allStations) as string[]
+    const stationsList = allStations
     const stations = stationsList
       .filter((stationName: string) => 
         stationName.toLowerCase().includes(queryLower)
