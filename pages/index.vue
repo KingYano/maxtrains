@@ -223,7 +223,8 @@
           </section>
 
           <div ref="resultsMapRef" class="results-map">
-            <MapView
+            <!-- Lazy : Leaflet n'est importé que dans le navigateur (il plante s'il est chargé côté serveur) -->
+            <LazyMapView
               ref="mapViewRef"
               :search-results="displayedResults"
               :grouped-results="groupedResults"
@@ -256,16 +257,60 @@ import type { DestinationType, RegionType } from '~/utils/station-categories'
 
 const searchStore = useSearchStore()
 
-useHead({
-  title: 'MaxTrains - Recherche TGVmax en temps réel'
+const SITE_URL = 'https://maxtrains.fr'
+const PAGE_TITLE = 'MaxTrains : places TGVmax et MAX JEUNE disponibles'
+const PAGE_DESCRIPTION = 'Trouvez les trains à 0 € disponibles depuis votre gare pour les abonnés MAX JEUNE et MAX SENIOR (TGVmax) : carte des destinations, filtres plage, montagne et région.'
+
+useSeoMeta({
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  ogTitle: PAGE_TITLE,
+  ogDescription: PAGE_DESCRIPTION,
+  ogUrl: `${SITE_URL}/`,
+  twitterTitle: PAGE_TITLE,
+  twitterDescription: PAGE_DESCRIPTION
 })
 
-const today = format(new Date(), 'yyyy-MM-dd')
+// Données structurées : uniquement des faits vérifiables (pas de note ni d'avis)
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: 'MaxTrains',
+      url: `${SITE_URL}/`,
+      inLanguage: 'fr-FR'
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#app`,
+      name: 'MaxTrains',
+      url: `${SITE_URL}/`,
+      description: PAGE_DESCRIPTION,
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'fr-FR',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      isPartOf: { '@id': `${SITE_URL}/#website` }
+    }
+  ]
+}
+
+useHead({
+  link: [{ rel: 'canonical', href: `${SITE_URL}/` }],
+  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(structuredData) }]
+})
+
+// La page est pré-générée à la compilation : la date du jour est recalculée dans le navigateur au chargement
+const currentDate = () => format(new Date(), 'yyyy-MM-dd')
+const today = ref(currentDate())
 
 const searchParams = reactive({
   departureStation: '',
   arrivalStation: '',
-  date: today
+  date: today.value
 })
 
 const selectedDepartureStation = ref<Station | null>(null)
@@ -294,6 +339,12 @@ const displayedResults = computed(() => {
 
 onMounted(() => {
   searchStore.loadFromStorage()
+
+  // Remplace la date figée à la compilation par la date du jour du visiteur
+  today.value = currentDate()
+  if (!searchParams.date || searchParams.date < today.value) {
+    searchParams.date = today.value
+  }
 })
 
 const formErrors = reactive({
@@ -319,7 +370,7 @@ const validateDepartureStation = () => {
 const validateDate = () => {
   if (!searchParams.date) {
     formErrors.date = 'Date requise'
-  } else if (new Date(searchParams.date) < new Date(today)) {
+  } else if (new Date(searchParams.date) < new Date(today.value)) {
     formErrors.date = 'La date ne peut pas être dans le passé'
   } else {
     formErrors.date = ''

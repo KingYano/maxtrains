@@ -9,7 +9,19 @@ export default defineNuxtConfig({
     'leaflet/dist/leaflet.css',
     '~/assets/css/main.css'
   ],
-  ssr: false,
+  // Rendu : les pages publiques sont pré-générées en HTML complet à la compilation (servies par le CDN),
+  // pour que Google, Bing, les robots d'IA et les aperçus de liens voient le contenu sans exécuter de JavaScript.
+  // Les URL inconnues passent par le rendu serveur et renvoient une vraie erreur 404.
+  ssr: true,
+  routeRules: {
+    '/': { prerender: true },
+    '/mentions-legales': { prerender: true }
+  },
+  experimental: {
+    // Données de page incluses dans le HTML plutôt que dans un _payload.json séparé :
+    // Nuxt 4.4.2 plante au pré-rendu de "/" avec l'extraction (clé de cache "/" refusée)
+    payloadExtraction: false
+  },
   vite: {
     // Pré-optimise ces dépendances : sinon Vite les découvre au premier chargement en dev,
     // recharge Vue en double et affiche une erreur 500 jusqu'au rafraîchissement
@@ -19,27 +31,33 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'MaxTrains - Recherche TGVmax Gratuit en Temps Réel',
+      htmlAttrs: { lang: 'fr' },
+      title: 'MaxTrains',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { name: 'description', content: 'Trouvez instantanément vos places TGVmax gratuites (0€) sur toutes les lignes françaises. Recherche en temps réel des trains TGVmax disponibles.' },
-        { name: 'keywords', content: 'TGVmax, train gratuit, SNCF, réservation, disponibilité, temps réel, 0 euro, France' },
-        { name: 'author', content: 'MaxTrains' },
         { name: 'robots', content: 'index, follow' },
-        { property: 'og:title', content: 'MaxTrains - Recherche TGVmax Gratuit' },
-        { property: 'og:description', content: 'Trouvez vos places TGVmax gratuites en temps réel sur toutes les lignes françaises' },
+        { name: 'theme-color', content: '#047857' },
+        // Valeurs communes de partage ; chaque page définit son titre, sa description et son URL
+        { property: 'og:site_name', content: 'MaxTrains' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:image', content: '/images/logo-trainmax.png' },
         { property: 'og:locale', content: 'fr_FR' },
-        { name: 'twitter:card', content: 'summary' },
-        { name: 'twitter:title', content: 'MaxTrains - TGVmax Gratuit' },
-        { name: 'twitter:description', content: 'Recherche de places TGVmax gratuites en temps réel' },
-        { name: 'twitter:image', content: '/images/logo-trainmax.png' }
+        { property: 'og:image', content: 'https://maxtrains.fr/images/og-maxtrains.png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'MaxTrains, recherche de places TGVmax disponibles' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:image', content: 'https://maxtrains.fr/images/og-maxtrains.png' }
       ],
       link: [
-        { rel: 'icon', type: 'image/png', href: '/images/logo-trainmax.png' },
-        { rel: 'canonical', href: 'https://maxtrains.fr' }
+        { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }
+      ],
+      script: [
+        // Applique le thème sombre avant l'affichage, pour éviter un flash clair sur les pages pré-générées
+        {
+          innerHTML: "(function(){try{var s=localStorage.getItem('maxtrains-dark-mode');var d=s?s==='true':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){document.documentElement.classList.add('dark');document.documentElement.setAttribute('data-theme','dark')}}catch(e){}})()"
+        }
       ]
     }
   },

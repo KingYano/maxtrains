@@ -3,7 +3,7 @@
     <div class="container footer-content">
       <div class="footer-brand">
         <img
-          src="/images/logo-trainmax.png"
+          src="/images/logo-maxtrains-96.png"
           alt=""
           class="footer-logo"
           width="28"

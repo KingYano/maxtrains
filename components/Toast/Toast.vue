@@ -1,5 +1,5 @@
 <template>
-  <Teleport to="body">
+  <Teleport to="#teleports">
     <div v-if="visible" class="toast-container">
       <div :class="['toast', `toast-${type}`]">
         <div class="toast-icon">

@@ -4,7 +4,7 @@
       <div class="header-content">
         <NuxtLink to="/" class="header-brand" aria-label="MaxTrains, retour à l'accueil">
           <img
-            src="/images/logo-trainmax.png"
+            src="/images/logo-maxtrains-96.png"
             alt="MaxTrains logo"
             class="header-logo"
             width="36"

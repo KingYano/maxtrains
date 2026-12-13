@@ -80,14 +80,22 @@
 </template>
 
 <script setup lang="ts">
+const PAGE_TITLE = 'Mentions légales - MaxTrains'
+const PAGE_DESCRIPTION = 'Mentions légales de MaxTrains : éditeur, hébergeur, source des données et données personnelles.'
+const PAGE_URL = 'https://maxtrains.fr/mentions-legales'
+
+useSeoMeta({
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
+  ogTitle: PAGE_TITLE,
+  ogDescription: PAGE_DESCRIPTION,
+  ogUrl: PAGE_URL,
+  twitterTitle: PAGE_TITLE,
+  twitterDescription: PAGE_DESCRIPTION
+})
+
 useHead({
-  title: 'Mentions légales - MaxTrains',
-  meta: [
-    { name: 'description', content: 'Mentions légales de MaxTrains : éditeur, hébergeur, source des données et données personnelles.' }
-  ],
-  link: [
-    { rel: 'canonical', href: 'https://maxtrains.fr/mentions-legales' }
-  ]
+  link: [{ rel: 'canonical', href: PAGE_URL }]
 })
 </script>
 

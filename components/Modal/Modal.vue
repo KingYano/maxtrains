@@ -1,5 +1,5 @@
 <template>
-  <Teleport to="body">
+  <Teleport to="#teleports">
     <div v-if="visible" class="modal-overlay" @click.self="handleOverlayClick">
       <div class="modal-container">
         <div class="modal-header">
