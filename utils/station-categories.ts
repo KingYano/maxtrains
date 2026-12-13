@@ -834,6 +834,151 @@ export const stationCategories: Record<string, StationMetadata> = {
     region: "centre_val_de_loire",
     tags: []
   },
+
+  // ==============================
+  // GARES AJOUTÉES LE 13/12/2026 (absentes jusque-là : aucun badge sur leur coupon)
+  // ==============================
+  "AIME LA PLAGNE": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["alpes", "ski"]
+  },
+  "ALBERTVILLE": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["alpes"]
+  },
+  "BELLEGARDE SUR VALSERINE GARE": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["jura"]
+  },
+  "BOULOGNE VILLE": {
+    type: "plage",
+    region: "hauts_de_france",
+    tags: ["manche"]
+  },
+  "BOURG SAINT MAURICE": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["alpes", "ski"]
+  },
+  "BRIANCON": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes", "ski"]
+  },
+  "CALAIS FRETHUN": {
+    type: "plage",
+    region: "hauts_de_france",
+    tags: ["manche"]
+  },
+  "DOLE VILLE": {
+    region: "bourgogne_franche_comte",
+    tags: []
+  },
+  "EMBRUN": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes", "lac"]
+  },
+  "GAP": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes"]
+  },
+  "HYERES": {
+    type: "plage",
+    region: "paca",
+    tags: ["méditerranée"]
+  },
+  "ISSOUDUN": {
+    region: "centre_val_de_loire",
+    tags: []
+  },
+  "L'ARGENTIERE LES ECRINS": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes"]
+  },
+  "LANDRY": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["alpes", "ski"]
+  },
+  "LE HAVRE": {
+    type: "plage",
+    region: "normandie",
+    tags: ["manche"]
+  },
+  "LIBOURNE": {
+    region: "nouvelle_aquitaine",
+    tags: []
+  },
+  "LUXEMBOURG": {
+    type: "etranger",
+    region: "international",
+    tags: []
+  },
+  "MANTES LA JOLIE": {
+    region: "ile_de_france",
+    tags: []
+  },
+  "MASSY PALAISEAU": {
+    region: "ile_de_france",
+    tags: []
+  },
+  "MONTBARD": {
+    region: "bourgogne_franche_comte",
+    tags: []
+  },
+  "MONTDAUPHIN GUILLESTRE": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes"]
+  },
+  "MOUTIERS SALINS BRIDES LES BAINS": {
+    type: "montagne",
+    region: "auvergne_rhone_alpes",
+    tags: ["alpes", "ski"]
+  },
+  "NURIEUX GARE": {
+    region: "auvergne_rhone_alpes",
+    tags: []
+  },
+  "REDON": {
+    region: "bretagne",
+    tags: []
+  },
+  "ROUEN RIVE DROITE": {
+    region: "normandie",
+    tags: []
+  },
+  "SARREBOURG": {
+    region: "grand_est",
+    tags: []
+  },
+  "SAVERNE": {
+    region: "grand_est",
+    tags: []
+  },
+  "VALENCE TGV AUVERGNE RHONE ALPES": {
+    region: "auvergne_rhone_alpes",
+    tags: []
+  },
+  "VERSAILLES CHANTIERS": {
+    region: "ile_de_france",
+    tags: []
+  },
+  "VEYNES DEVOLUY": {
+    type: "montagne",
+    region: "paca",
+    tags: ["alpes"]
+  },
+  "VITRE": {
+    region: "bretagne",
+    tags: []
+  },
 }
 
 // Fonctions utilitaires
