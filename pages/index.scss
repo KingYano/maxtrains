@@ -206,6 +206,10 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
   scroll-margin-top: 16px;
+  // Colonne : l'en-tête occupe toute la hauteur du coupon pour que les pointillés
+  // tombent au même niveau dans tous les coupons d'une même ligne
+  display: flex;
+  flex-direction: column;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease;
 
   &:not(.open):hover {
@@ -231,16 +235,47 @@
     "name chev"
     "badges badges"
     "meta meta";
+  // Le nom prend la place restante : badges et pointillés restent calés en bas
+  grid-template-rows: 1fr auto auto;
+  flex: 1;
   gap: 10px 12px;
   padding: 20px 20px 0;
+  border-radius: var(--r);
+  position: relative;
+  cursor: pointer;
+}
+
+// Bouton du titre : le clic est géré par l'en-tête entier, ::after ne sert qu'à dessiner le contour de focus
+.dest-toggle {
+  padding: 0;
   background: none;
   border: 0;
-  border-radius: var(--r);
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
   text-align: left;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r);
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
 }
 
 .dest-name {
   grid-area: name;
+  margin: 0;
   font-family: var(--font-display);
   font-size: 1.45rem;
   font-weight: 700;
@@ -275,18 +310,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  // Hauteur réservée même sans badge, pour garder les coupons alignés
+  min-height: 24px;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  // Hauteur fixe : un badge avec icône ne doit pas être plus haut qu'un badge sans icône
+  height: 24px;
+  padding: 0 10px;
   border-radius: 999px;
   background: var(--hover);
   color: var(--muted);
   font-size: 0.76rem;
   font-weight: 500;
+  line-height: 1;
 }
 
 .type-badge {

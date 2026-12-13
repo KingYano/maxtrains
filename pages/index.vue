@@ -149,15 +149,21 @@
               :ref="setDestinationRef(destination)"
               :class="['dest', { open: isDestinationOpen(destination), 'highlight-destination': highlightedDestination === destination }]"
             >
-              <button
-                type="button"
-                class="dest-head"
-                :aria-expanded="isDestinationOpen(destination)"
-                @click="handleDestinationHeaderClick(destination)"
-              >
-                <span class="dest-name">{{ formatStationName(destination) }}</span>
+              <!-- L'en-tête est un simple bloc cliquable : un <button> en grille ne s'étire pas de la même façon
+                   dans tous les navigateurs. Le bouton du titre sert au clavier et aux lecteurs d'écran,
+                   son clic remonte jusqu'à l'en-tête. -->
+              <div class="dest-head" @click="handleDestinationHeaderClick(destination)">
+                <h3 class="dest-name">
+                  <button
+                    type="button"
+                    class="dest-toggle"
+                    :aria-expanded="isDestinationOpen(destination)"
+                  >
+                    {{ formatStationName(destination) }}
+                  </button>
+                </h3>
                 <i class="ri-arrow-down-s-line dest-chevron" aria-hidden="true"></i>
-                <span v-if="getDestinationMetadata(destination)" class="dest-badges">
+                <span class="dest-badges">
                   <span
                     v-if="getDestinationMetadata(destination)?.type"
                     :class="['badge', 'type-badge', getDestinationMetadata(destination)?.type]"
@@ -165,7 +171,7 @@
                     <i :class="getTypeIcon(getDestinationMetadata(destination)?.type)" aria-hidden="true"></i>
                     {{ getTypeLabel(getDestinationMetadata(destination)?.type) }}
                   </span>
-                  <span class="badge region-badge">
+                  <span v-if="getDestinationMetadata(destination)" class="badge region-badge">
                     {{ getRegionLabel(getDestinationMetadata(destination)?.region) }}
                   </span>
                 </span>
@@ -173,7 +179,7 @@
                   <span class="dest-first">dès <b>{{ formatTime(groupedResults[destination][0].departureTime) }}</b></span>
                   <span class="dest-count">{{ groupedResults[destination].length }} {{ groupedResults[destination].length > 1 ? 'trains' : 'train' }}</span>
                 </span>
-              </button>
+              </div>
 
               <div v-if="isDestinationOpen(destination)" class="dest-body">
                 <p v-if="!hasCoordinatesForDestination(destination)" class="missing-station-notice">
