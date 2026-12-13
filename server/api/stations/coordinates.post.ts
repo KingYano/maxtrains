@@ -23,9 +23,24 @@ export default defineEventHandler(async (event) => {
   try {
     const coordinates: Record<string, { lat: number; lng: number }> = {}
     
+    const unknownStations: string[] = []
+
     for (const stationName of stationNames) {
       if (staticCoordinates[stationName]) {
         coordinates[stationName] = staticCoordinates[stationName]
+      } else {
+        unknownStations.push(stationName)
+      }
+    }
+
+    // Gares absentes du fichier statique : recherche dans le référentiel SNCF
+    if (unknownStations.length > 0) {
+      const referenceCoordinates = await findReferenceCoordinates(unknownStations)
+      Object.assign(coordinates, referenceCoordinates)
+
+      const stillMissing = unknownStations.filter(name => !referenceCoordinates[name])
+      if (stillMissing.length > 0) {
+        console.warn('Stations without coordinates:', stillMissing.join(', '))
       }
     }
     
