@@ -861,10 +861,26 @@ export function getStationsByTag(tag: string): string[] {
 
 // Labels pour l'affichage
 export const typeLabels: Record<DestinationType, string> = {
-  plage: '🏖️ Plages',
-  montagne: '⛰️ Montagnes',
-  parc_attraction: '🎢 Parcs d\'Attraction',
-  etranger: '🌍 Étranger'
+  plage: 'Plages',
+  montagne: 'Montagnes',
+  parc_attraction: 'Parcs d\'attraction',
+  etranger: 'Étranger'
+}
+
+// Icônes Remix Icon associées aux types de destination
+export const typeIcons: Record<DestinationType, string> = {
+  plage: 'ri-sailboat-line',
+  montagne: 'ri-landscape-line',
+  parc_attraction: 'ri-star-smile-line',
+  etranger: 'ri-earth-line'
+}
+
+// Couleurs des types sur la carte et dans sa légende
+export const typeColors: Record<DestinationType, string> = {
+  plage: '#1d7fc4',
+  montagne: '#c2620a',
+  parc_attraction: '#c0307f',
+  etranger: '#7a3fd1'
 }
 
 export const regionLabels: Record<RegionType, string> = {

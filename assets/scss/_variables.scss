@@ -1,24 +1,25 @@
+// Les couleurs pointent vers les jetons CSS de assets/css/main.css (clair et sombre)
 $colors: (
-  primary: #10b981,
-  primary-hover: #059669,
-  secondary: #6b7280,
-  accent: #3b82f6,
-  
-  success: #10b981,
-  success-bg: rgba(16, 185, 129, 0.1),
-  warning: #f59e0b,
-  warning-bg: rgba(245, 158, 11, 0.1),
-  error: #ef4444,
-  error-bg: rgba(239, 68, 68, 0.1),
-  
+  primary: var(--accent),
+  primary-hover: var(--accent-hover),
+  secondary: var(--muted),
+  accent: var(--accent),
+
+  success: var(--ok),
+  success-bg: var(--accent-soft),
+  warning: var(--warn),
+  warning-bg: var(--warn-soft),
+  error: var(--bad),
+  error-bg: var(--bad-soft),
+
   text-primary: var(--text-primary),
   text-secondary: var(--text-secondary),
   text-muted: var(--text-muted),
-  
+
   bg-primary: var(--bg-primary),
   bg-secondary: var(--bg-secondary),
   bg-hover: var(--bg-hover),
-  
+
   border-color: var(--border-color),
 );
 
@@ -43,16 +44,19 @@ $font-sizes: (
 );
 
 $border-radius: (
-  sm: 4px,
-  base: 6px,
-  md: 8px,
-  lg: 12px,
+  xs: 6px,
+  sm: 8px,
+  base: 10px,
+  md: 14px,
+  lg: 18px,
+  xl: 22px,
+  full: 999px,
 );
 
 $status-colors: (
-  available: #10b981,
-  limited: #f59e0b,
-  full: #ef4444,
+  available: var(--ok),
+  limited: var(--warn),
+  full: var(--bad),
 );
 
 $z-indexes: (

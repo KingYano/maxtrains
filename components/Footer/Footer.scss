@@ -1,75 +1,54 @@
-@use '~/assets/scss/variables' as *;
-
 .footer {
-  background: get-color(bg-secondary);
-  border-top: 1px solid get-color(border-color);
-  margin-top: get-spacing(xxl);
-  padding: get-spacing(xl) 0 get-spacing(md);
+  margin-top: 80px;
+  padding: 26px 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.88rem;
 }
 
 .footer-content {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: get-spacing(md);
-  margin-bottom: get-spacing(lg);
+  gap: 12px;
 }
 
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: get-spacing(sm);
+  gap: 10px;
 }
 
 .footer-logo {
-  border-radius: get-radius(base);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
 }
 
 .footer-title {
-  font-size: get-font-size(lg);
-  font-weight: 600;
-  color: get-color(text-primary);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
 }
 
-.footer-text {
+.footer-text,
+.footer-copyright {
   margin: 0;
-  color: get-color(text-secondary);
-  font-size: get-font-size(base);
+}
+
+.footer-heart {
+  color: var(--accent);
+  vertical-align: -2px;
 }
 
 .footer-link {
-  color: get-color(primary);
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
-
-  &:hover {
-    color: get-color(primary-hover);
-    text-decoration: underline;
-  }
+  color: var(--text);
+  font-weight: 600;
 }
 
-.footer-bottom {
-  text-align: center;
-  padding-top: get-spacing(lg);
-  border-top: 1px solid get-color(border-color);
-}
-
-.footer-copyright {
-  margin: 0;
-  color: get-color(text-muted);
-  font-size: get-font-size(sm);
-}
-
-@media (max-width: 768px) {
-  .footer {
-    padding: get-spacing(lg) 0 get-spacing(md);
-  }
-  
-  .footer-content {
-    flex-direction: column;
-    text-align: center;
-    gap: get-spacing(md);
-  }
+.footer-legal {
+  margin-left: 10px;
 }

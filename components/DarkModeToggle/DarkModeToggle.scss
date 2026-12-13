@@ -1,39 +1,16 @@
-@use '~/assets/scss/variables' as *;
-
 .dark-mode-toggle {
-  background: none;
-  border: 2px solid get-color(border-color);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
   border-radius: 50%;
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  color: get-color(text-primary);
-  font-size: 18px;
+  background: var(--hover);
+  color: var(--text);
+  font-size: 1.15rem;
+  transition: background-color 0.15s ease;
 
   &:hover {
-    background: get-color(bg-hover);
-    border-color: get-color(primary);
-    transform: scale(1.05);
+    background: var(--accent-soft);
   }
-
-  &:focus {
-    outline: 2px solid get-color(primary);
-    outline-offset: 2px;
-  }
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }

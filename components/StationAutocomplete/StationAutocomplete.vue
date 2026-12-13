@@ -2,6 +2,7 @@
   <div class="autocomplete-container">
     <input
       ref="inputRef"
+      :id="inputId"
       v-model="searchQuery"
       :placeholder="placeholder"
       :class="['input-field', props.class]"

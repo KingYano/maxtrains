@@ -18,7 +18,7 @@
 
 .modal-container {
   background: var(--bg-primary);
-  border-radius: get-radius(lg);
+  border-radius: get-radius(xl);
   box-shadow: var(--shadow-medium);
   border: 1px solid var(--border-color);
   min-width: 400px;
@@ -36,8 +36,10 @@
 }
 
 .modal-title {
-  font-size: get-font-size(lg);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: get-font-size(xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   margin: 0;
 }
@@ -74,7 +76,14 @@
 }
 
 .booking-warning {
+  display: flex;
+  gap: get-spacing(sm);
   margin-top: get-spacing(md);
+  padding: get-spacing(sm) get-spacing(md);
+  border-radius: get-radius(md);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: get-font-size(sm);
 }
 
 
@@ -91,7 +100,7 @@
   border: 1px solid var(--border-color);
   color: var(--text-primary);
   padding: get-spacing(sm) get-spacing(md);
-  border-radius: get-radius(md);
+  border-radius: get-radius(full);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -105,10 +114,11 @@
 .btn-primary {
   background: get-color(primary);
   border: 1px solid get-color(primary);
-  color: white;
+  color: var(--on-accent);
+  height: auto;
   padding: get-spacing(sm) get-spacing(md);
-  border-radius: get-radius(md);
-  font-weight: 500;
+  border-radius: get-radius(full);
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 

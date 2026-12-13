@@ -1,51 +1,39 @@
 <template>
   <div class="multi-select" v-click-outside="closeDropdown">
-    <div class="select-trigger" @click="toggleDropdown">
-      <div class="selected-items">
-        <span
-          v-for="value in modelValue"
-          :key="value"
-          class="selected-badge"
-        >
-          {{ options[value] }}
-          <button
-            type="button"
-            class="remove-btn"
-            @click.stop="removeItem(value)"
-          >
-            <i class="ri-close-line"></i>
-          </button>
-        </span>
-        <span v-if="modelValue.length === 0" class="placeholder">
-          {{ placeholder }}
-        </span>
-      </div>
-      <i :class="['dropdown-icon', 'ri-arrow-down-s-line', { open: isOpen }]"></i>
-    </div>
+    <button
+      type="button"
+      class="select-trigger"
+      :aria-expanded="isOpen"
+      @click="toggleDropdown"
+      @keydown.escape="closeDropdown"
+    >
+      <i class="ri-map-2-line" aria-hidden="true"></i>
+      <span class="select-label">{{ triggerLabel }}</span>
+      <i :class="['dropdown-icon', 'ri-arrow-down-s-line', { open: isOpen }]" aria-hidden="true"></i>
+    </button>
 
     <transition name="dropdown">
       <div v-if="isOpen" class="dropdown-menu">
-        <div
+        <label
           v-for="(label, value) in options"
           :key="value"
           class="dropdown-item"
-          @click="toggleItem(value)"
         >
           <input
             type="checkbox"
-            :checked="modelValue.includes(value)"
-            @click.stop
             class="checkbox"
+            :checked="modelValue.includes(value)"
+            @change="toggleItem(value)"
           />
           <span class="label">{{ label }}</span>
-        </div>
+        </label>
       </div>
     </transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 interface Props {
   modelValue: string[]
@@ -62,6 +50,14 @@ const emit = defineEmits<{
 }>()
 
 const isOpen = ref(false)
+
+// Libellé du bouton : rien de sélectionné, une seule valeur, ou le nombre de valeurs
+const triggerLabel = computed(() => {
+  const count = props.modelValue.length
+  if (count === 0) return props.placeholder
+  if (count === 1) return props.options[props.modelValue[0]]
+  return `${count} sélectionnées`
+})
 
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value
@@ -84,14 +80,9 @@ const toggleItem = (value: string) => {
   emit('update:modelValue', newValue)
 }
 
-const removeItem = (value: string) => {
-  const newValue = props.modelValue.filter(v => v !== value)
-  emit('update:modelValue', newValue)
-}
-
 // Directive v-click-outside
 const vClickOutside = {
-  mounted(el: HTMLElement, binding: any) {
+  mounted(el: any, binding: any) {
     el.clickOutsideEvent = (event: Event) => {
       if (!(el === event.target || el.contains(event.target as Node))) {
         binding.value()

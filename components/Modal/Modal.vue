@@ -4,7 +4,7 @@
       <div class="modal-container">
         <div class="modal-header">
           <h3 class="modal-title">{{ title }}</h3>
-          <button class="modal-close" @click="close">
+          <button type="button" class="modal-close" aria-label="Fermer" @click="close">
             <i class="ri-close-line"></i>
           </button>
         </div>
@@ -12,15 +12,16 @@
         <div class="modal-body">
           <p class="modal-message">{{ message }}</p>
           <div v-if="title === 'Redirection vers SNCF Connect'" class="booking-warning">
-            ⚠️ Les trajets à 0€ sont exclusivement réservés aux abonnés TGV Max.
+            <i class="ri-alert-line" aria-hidden="true"></i>
+            Les trajets à 0€ sont exclusivement réservés aux abonnés TGV Max.
           </div>
         </div>
         
         <div class="modal-footer">
-          <button class="btn-secondary" @click="close">
+          <button type="button" class="btn-secondary" @click="close">
             {{ cancelText }}
           </button>
-          <button class="btn-primary" @click="confirm">
+          <button type="button" class="btn-primary" @click="confirm">
             {{ confirmText }}
           </button>
         </div>

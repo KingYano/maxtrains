@@ -1,43 +1,47 @@
 <template>
-  <div v-if="searchStore.hasHistory" class="search-history">
-    <div class="history-header">
-      <h3 class="history-title">
-        <i class="ri-history-line" aria-hidden="true"></i>
-        Recherches récentes
-      </h3>
-      <button class="btn-clear-header" @click="clearHistory">
-        <i class="ri-delete-bin-line" aria-hidden="true"></i>
-        Effacer l'historique
-      </button>
-    </div>
-    
-    <div class="history-list">
-      <div
-        v-for="(search, index) in searchStore.searchHistory"
-        :key="index"
-        class="history-item"
-        @click="$emit('selectHistory', search)"
-      >
-        <div class="history-content">
-          <div class="history-route">
-            <i class="ri-train-line" aria-hidden="true"></i>
+  <div v-if="searchStore.hasHistory" ref="rootRef" class="search-history">
+    <button
+      type="button"
+      class="history-toggle"
+      :aria-expanded="isOpen"
+      aria-controls="history-panel"
+      @click="isOpen = !isOpen"
+    >
+      <i class="ri-history-line" aria-hidden="true"></i>
+      Récentes
+      <span class="history-count">{{ searchStore.searchHistory.length }}</span>
+    </button>
+
+    <div v-if="isOpen" id="history-panel" class="history-panel">
+      <div class="history-header">
+        <h3 class="history-title">Recherches récentes</h3>
+        <button type="button" class="btn-clear-header" @click="clearHistory">
+          Effacer l'historique
+        </button>
+      </div>
+
+      <div class="history-list">
+        <div
+          v-for="(search, index) in searchStore.searchHistory"
+          :key="index"
+          class="history-item"
+        >
+          <button type="button" class="history-main" @click="selectSearch(search)">
             <strong>{{ search.departureStation }}</strong>
             <i class="ri-arrow-right-line" aria-hidden="true"></i>
-            <span>{{ search.arrivalStation || 'Toutes destinations' }}</span>
-          </div>
-          <div class="history-date">
-            <i class="ri-calendar-line" aria-hidden="true"></i>
-            {{ formatDate(search.date) }}
-          </div>
+            <span class="history-arrival">{{ search.arrivalStation || 'Toutes destinations' }}</span>
+            <span class="history-date">{{ formatDate(search.date) }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="history-remove"
+            :aria-label="`Supprimer la recherche ${search.departureStation}`"
+            @click="removeFromHistory(index)"
+          >
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
         </div>
-        
-        <button
-          class="history-remove"
-          :aria-label="`Supprimer la recherche ${search.departureStation}`"
-          @click.stop="removeFromHistory(index)"
-        >
-          <i class="ri-close-line" aria-hidden="true"></i>
-        </button>
       </div>
     </div>
   </div>
@@ -67,20 +71,49 @@
   import { format } from 'date-fns'
   import { fr } from 'date-fns/locale'
   import type { SearchParams } from '~/types/tgvmax'
+  import type { SearchHistoryEmits } from '~/types/autocomplete'
 
   const searchStore = useSearchStore()
 
-  import type { SearchHistoryEmits } from '~/types/autocomplete'
+  const emit = defineEmits<SearchHistoryEmits>()
 
-  defineEmits<SearchHistoryEmits>()
+  const rootRef = ref<HTMLElement | null>(null)
+  const isOpen = ref(false)
 
   const formatDate = (dateString: string) => {
     try {
-      return format(new Date(dateString), 'dd MMM yyyy', { locale: fr })
+      return format(new Date(dateString), 'd MMM', { locale: fr })
     } catch {
       return dateString
     }
   }
+
+  const selectSearch = (search: SearchParams) => {
+    emit('selectHistory', search)
+    isOpen.value = false
+  }
+
+  // Ferme le menu au clic en dehors (les modales de confirmation ne comptent pas) et avec Échap
+  const handleDocumentClick = (event: MouseEvent) => {
+    const target = event.target as Element | null
+    if (!isOpen.value || !target) return
+    if (rootRef.value?.contains(target) || target.closest?.('.modal-overlay')) return
+    isOpen.value = false
+  }
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') isOpen.value = false
+  }
+
+  onMounted(() => {
+    document.addEventListener('click', handleDocumentClick)
+    document.addEventListener('keydown', handleKeydown)
+  })
+
+  onBeforeUnmount(() => {
+    document.removeEventListener('click', handleDocumentClick)
+    document.removeEventListener('keydown', handleKeydown)
+  })
 
   const showRemoveModal = ref(false)
   const showClearModal = ref(false)
@@ -108,6 +141,7 @@
     searchStore.clearHistory()
     searchStore.saveToStorage()
     showClearModal.value = false
+    isOpen.value = false
   }
 </script>
 

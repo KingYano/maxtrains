@@ -1,250 +1,229 @@
 <template>
-  <div>
-    <section class="card">
-      <h1 class="page-title">
-        Trouvez vos places TGVmax en temps réel
-      </h1>
-      <p class="page-subtitle">
-        Vérifiez les disponibilités TGVmax instantanément sur toutes les lignes françaises
-      </p>
-    </section>
-
-    <SearchHistory 
-      @select-history="fillFromHistory"
-    />
-
-    <section class="card">
-      <h2 class="search-title">
-        Rechercher les trains TGVmax
-      </h2>
-      
-      <form @submit.prevent="handleSearch">
-        <div class="form-row">
-          <div class="form-field">
-            <label for="departure-station" class="form-label">
-              <i class="ri-train-line" aria-hidden="true"></i> Gare de départ *
-            </label>
-            <StationAutocomplete
-              v-model="searchParams.departureStation"
-              placeholder="Ex. : Paris, Lyon, Le Creusot"
-              :class="formErrors.departureStation ? 'error' : ''"
-              :aria-describedby="formErrors.departureStation ? 'departure-error' : undefined"
-              :required="true"
-              @station-selected="onDepartureSelected"
-              @blur="validateDepartureStation"
-            />
-            <ClientOnly>
-              <div v-if="formErrors.departureStation" id="departure-error" class="error-message" role="alert">
-                <i class="ri-error-warning-line" aria-hidden="true"></i>
-                {{ formErrors.departureStation }}
-              </div>
-            </ClientOnly>
-          </div>
-
-          <div class="form-field">
-            <label for="travel-date" class="form-label">
-              <i class="ri-calendar-line" aria-hidden="true"></i> Date *
-            </label>
-            <input
-              id="travel-date"
-              v-model="searchParams.date"
-              :class="['input-field', { 'error': formErrors.date }]"
-              type="date"
-              :min="today"
-              :aria-describedby="formErrors.date ? 'date-error' : undefined"
-              aria-required="true"
-              @blur="validateDate"
-            />
-            <ClientOnly>
-              <div v-if="formErrors.date" id="date-error" class="error-message" role="alert">
-                <i class="ri-error-warning-line" aria-hidden="true"></i>
-                {{ formErrors.date }}
-              </div>
-            </ClientOnly>
-          </div>
-
-          <div class="form-field">
-            <label for="arrival-station" class="form-label">
-              <i class="ri-map-pin-line" aria-hidden="true"></i> Destination (optionnel)
-            </label>
-            <StationAutocomplete
-              v-model="searchParams.arrivalStation"
-              placeholder="Destination (optionnel)..."
-              aria-describedby="arrival-help"
-              @station-selected="onArrivalSelected"
-            />
-            <div id="arrival-help" class="sr-only">
-              Champ optionnel pour filtrer par destination
-            </div>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          class="btn-primary btn-search"
-          :disabled="!isFormValid || searching"
-          :aria-describedby="!isFormValid ? 'form-validation-help' : undefined"
-        >
-          <i v-if="searching" class="ri-loader-5-line animate-spin" aria-hidden="true"></i>
-          <i v-else class="ri-search-line" aria-hidden="true"></i>
-          {{ searching ? 'Recherche en cours...' : 'Rechercher les trains' }}
-        </button>
-        <div v-if="!isFormValid" id="form-validation-help" class="sr-only">
-          Veuillez remplir tous les champs obligatoires pour effectuer la recherche
-        </div>
-      </form>
-      
-      <div class="search-info">
-        <i class="ri-information-line" aria-hidden="true"></i>
-        Il est possible que votre gare ne soit pas dans la liste. Vous pouvez quand même essayer de saisir le nom de votre gare pour effectuer une recherche.
-      </div>
-    </section>
-
-    <!-- Filtres thématiques -->
-    <ClientOnly>
-      <FilterChips
-        v-if="searchResults.length > 0 && !searching"
-        :show-region-filter="true"
-        @update:types="handleTypeFiltersChange"
-        @update:regions="handleRegionFiltersChange"
-      />
-    </ClientOnly>
-
-    <ClientOnly>
-      <SkeletonLoader v-if="searching || isLoadingMap" type="search-results" class="card" />
-
-      <section v-else-if="displayedResults.length === 0 && searchResults.length === 0 && hasSearched" class="card empty-state" role="status" aria-live="polite">
-        <div class="empty-content">
-          <i class="ri-train-line empty-icon" aria-hidden="true"></i>
-          <h3>Aucun train trouvé</h3>
-          <p>Essayez une autre date ou destination pour trouver des trains TGVmax disponibles.</p>
-        </div>
-      </section>
-
-      <!-- Message si filtres actifs mais aucun résultat -->
-      <section v-else-if="searchResults.length > 0 && displayedResults.length === 0 && hasActiveFilters" class="card empty-state" role="status" aria-live="polite">
-        <div class="empty-content">
-          <i class="ri-filter-line empty-icon" aria-hidden="true"></i>
-          <h3>Aucun résultat avec ces filtres</h3>
-          <p>Essayez de modifier ou supprimer certains filtres pour voir plus de résultats.</p>
-        </div>
-      </section>
-
-      <div v-if="displayedResults.length > 0" class="results-container">
-        <div ref="resultsMapRef" class="results-map">
-          <MapView
-            ref="mapViewRef"
-            :search-results="displayedResults"
-            :grouped-results="groupedResults"
-            @destination-selected="scrollToDestination"
-          />
-        </div>
-        
-        <div class="results-list">
-          <section class="card results-section" role="region" aria-labelledby="results-heading">
-        <h2 id="results-heading" class="results-header">
-          <i class="ri-train-line" aria-hidden="true"></i> Trains TGVmax
-        </h2>
-        <p v-if="lastSuccessfulSearch" class="results-summary">
-          {{ destinationsCount }} destinations • {{ totalTrainsCount }} trains disponibles depuis {{ lastSuccessfulSearch.departureStation }}
+  <div class="page">
+    <section class="hero">
+      <div class="hero-text">
+        <h1 class="page-title">
+          Trouvez vos places <em>TGVmax</em> en temps réel
+        </h1>
+        <p class="page-subtitle">
+          Vérifiez les disponibilités TGVmax instantanément sur toutes les lignes françaises
         </p>
-        
-        <div
-          v-for="destination in Object.keys(groupedResults).sort()"
-          :key="destination"
-          :id="`destination-${destination.replace(/\s+/g, '-').toLowerCase()}`"
-          :ref="setDestinationRef(destination)"
-          :class="['destination-section', { 'highlight-destination': highlightedDestination === destination }]"
-        >
-          <div class="destination-header" @click="handleDestinationHeaderClick(destination)">
-            <div class="destination-header-content">
-              <h3 class="destination-title">
-                <i class="ri-map-pin-line" aria-hidden="true"></i> {{ destination }} ({{ groupedResults[destination].length }} trains)
-              </h3>
-              <div class="destination-badges">
-                <span
-                  v-if="getDestinationMetadata(destination)"
-                  :class="['badge', 'type-badge', getDestinationMetadata(destination)?.type]"
-                >
-                  {{ getTypeLabel(getDestinationMetadata(destination)?.type) }}
-                </span>
-                <span
-                  v-if="getDestinationMetadata(destination)"
-                  class="badge region-badge"
-                >
-                  {{ getRegionLabel(getDestinationMetadata(destination)?.region) }}
-                </span>
+      </div>
+
+      <section class="ticket" aria-labelledby="search-title">
+        <form novalidate @submit.prevent="handleSearch">
+          <div class="ticket-main">
+            <div class="ticket-head">
+              <h2 id="search-title" class="search-title">
+                Rechercher les trains TGVmax
+              </h2>
+              <ClientOnly>
+                <SearchHistory @select-history="fillFromHistory" />
+              </ClientOnly>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field form-field-wide">
+                <label for="departure-station" class="form-label">Gare de départ *</label>
+                <StationAutocomplete
+                  v-model="searchParams.departureStation"
+                  input-id="departure-station"
+                  placeholder="Ex. : Paris, Lyon, Le Creusot"
+                  :class="formErrors.departureStation ? 'error' : ''"
+                  :aria-describedby="formErrors.departureStation ? 'departure-error' : undefined"
+                  :required="true"
+                  @station-selected="onDepartureSelected"
+                  @blur="validateDepartureStation"
+                />
+                <ClientOnly>
+                  <div v-if="formErrors.departureStation" id="departure-error" class="error-message" role="alert">
+                    <i class="ri-error-warning-line" aria-hidden="true"></i>
+                    {{ formErrors.departureStation }}
+                  </div>
+                </ClientOnly>
+              </div>
+
+              <div class="form-field">
+                <label for="travel-date" class="form-label">Date *</label>
+                <input
+                  id="travel-date"
+                  v-model="searchParams.date"
+                  :class="['input-field', { 'error': formErrors.date }]"
+                  type="date"
+                  :min="today"
+                  :aria-describedby="formErrors.date ? 'date-error' : undefined"
+                  aria-required="true"
+                  @blur="validateDate"
+                />
+                <ClientOnly>
+                  <div v-if="formErrors.date" id="date-error" class="error-message" role="alert">
+                    <i class="ri-error-warning-line" aria-hidden="true"></i>
+                    {{ formErrors.date }}
+                  </div>
+                </ClientOnly>
+              </div>
+
+              <div class="form-field">
+                <label for="arrival-station" class="form-label">Destination (optionnel)</label>
+                <StationAutocomplete
+                  v-model="searchParams.arrivalStation"
+                  input-id="arrival-station"
+                  placeholder="Toutes destinations"
+                  aria-describedby="arrival-help"
+                  @station-selected="onArrivalSelected"
+                />
+                <div id="arrival-help" class="sr-only">
+                  Champ optionnel pour filtrer par destination
+                </div>
               </div>
             </div>
-            <i :class="['ri-arrow-down-s-line', 'toggle-icon', { open: isDestinationOpen(destination) }]" aria-hidden="true"></i>
           </div>
 
-          <transition name="destination-content">
-            <div v-if="isDestinationOpen(destination)" class="destination-content">
-              <div v-if="!hasCoordinatesForDestination(destination)" class="missing-station-notice">
-                <i class="ri-map-pin-line"></i>
-                Cette destination n'est pas renseignée dans les données de la SNCF et n'est pas visible sur la carte
-              </div>
-
-              <ul role="list" class="trains-list">
-            <li v-for="train in groupedResults[destination]" :key="train.trainId">
-              <div
-                class="train-card"
-                tabindex="0"
-              >
-                <div class="train-main train-main-desktop">
-                  <div class="train-number">
-                    <i class="ri-train-line"></i> {{ train.trainId }}
-                  </div>
-                  <div class="train-schedule">
-                    <i class="ri-time-line"></i> {{ formatTime(train.departureTime) }} → {{ formatTime(train.arrivalTime, true, train.departureTime) }}
-                  </div>
-                  <div class="train-status">
-                    <button 
-                      v-if="train.status === 'available'" 
-                      class="booking-link"
-                      @click.stop="showBookingModal(train)"
-                    >
-                      <i class="ri-external-link-line"></i>
-                      Réserver
-                    </button>
-                    <span v-else :class="['status-badge', train.status]">
-                      {{ getStatusText(train.status) }}
-                    </span>
-                  </div>
-                  <div class="train-duration">
-                    <i class="ri-timer-line"></i> {{ train.duration }}
-                  </div>
-                </div>
-
-                <div class="train-main train-main-mobile">
-                  <div class="train-number-mobile">
-                    <i class="ri-train-line"></i> {{ train.trainId }}
-                  </div>
-                  <div class="train-schedule-mobile">
-                    <i class="ri-time-line"></i> {{ formatTime(train.departureTime) }} → {{ formatTime(train.arrivalTime, true, train.departureTime) }} • <i class="ri-timer-line"></i> {{ train.duration }}
-                  </div>
-                  <div class="train-status-mobile">
-                    <button 
-                      v-if="train.status === 'available'" 
-                      class="booking-link"
-                      @click.stop="showBookingModal(train)"
-                    >
-                      <i class="ri-external-link-line"></i>
-                      Réserver
-                    </button>
-                    <span v-else :class="['status-badge', train.status]">
-                      {{ getStatusText(train.status) }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </li>
-          </ul>
+          <div class="ticket-stub">
+            <button
+              type="submit"
+              class="btn-search"
+              :disabled="!isFormValid || searching"
+              :aria-describedby="!isFormValid ? 'form-validation-help' : undefined"
+            >
+              <i v-if="searching" class="ri-loader-5-line animate-spin" aria-hidden="true"></i>
+              <i v-else class="ri-search-line" aria-hidden="true"></i>
+              {{ searching ? 'Recherche en cours...' : 'Rechercher les trains' }}
+            </button>
+            <div v-if="!isFormValid" id="form-validation-help" class="sr-only">
+              Veuillez remplir tous les champs obligatoires pour effectuer la recherche
             </div>
-          </transition>
-        </div>
+            <p class="search-info">
+              <i class="ri-information-line" aria-hidden="true"></i>
+              Il est possible que votre gare ne soit pas dans la liste. Vous pouvez quand même essayer de saisir le nom de votre gare pour effectuer une recherche.
+            </p>
+          </div>
+        </form>
       </section>
+    </section>
+
+    <ClientOnly>
+      <div class="results-wrap">
+        <!-- Titre des résultats, régions et filtres thématiques, sur toute la largeur -->
+        <FilterChips
+          v-if="searchResults.length > 0 && !searching"
+          :show-region-filter="true"
+          :counts="typeCounts"
+          @update:types="handleTypeFiltersChange"
+          @update:regions="handleRegionFiltersChange"
+        >
+          <template #heading>
+            <h2 id="results-heading" class="results-header">Trains TGVmax</h2>
+            <p v-if="lastSuccessfulSearch" class="results-summary">
+              {{ destinationsCount }} destinations, {{ totalTrainsCount }} trains disponibles depuis {{ formatStationName(lastSuccessfulSearch.departureStation) }}
+            </p>
+          </template>
+        </FilterChips>
+
+        <SkeletonLoader v-if="searching" type="search-results" class="card" />
+
+        <section v-else-if="searchResults.length === 0 && hasSearched" class="card empty-state" role="status" aria-live="polite">
+          <div class="empty-content">
+            <i class="ri-train-line empty-icon" aria-hidden="true"></i>
+            <h3>Aucun train trouvé</h3>
+            <p>Essayez une autre date ou destination pour trouver des trains TGVmax disponibles.</p>
+          </div>
+        </section>
+
+        <!-- Message si filtres actifs mais aucun résultat -->
+        <section v-else-if="searchResults.length > 0 && displayedResults.length === 0 && hasActiveFilters" class="card empty-state" role="status" aria-live="polite">
+          <div class="empty-content">
+            <i class="ri-filter-line empty-icon" aria-hidden="true"></i>
+            <h3>Aucun résultat avec ces filtres</h3>
+            <p>Essayez de modifier ou supprimer certains filtres pour voir plus de résultats.</p>
+          </div>
+        </section>
+
+        <!-- Liste des coupons à gauche, carte collante à droite -->
+        <div v-if="displayedResults.length > 0 && !searching" class="results-container">
+          <section class="results-list" role="region" aria-labelledby="results-heading">
+            <article
+              v-for="destination in sortedDestinations"
+              :id="`destination-${destination.replace(/\s+/g, '-').toLowerCase()}`"
+              :key="destination"
+              :ref="setDestinationRef(destination)"
+              :class="['dest', { open: isDestinationOpen(destination), 'highlight-destination': highlightedDestination === destination }]"
+            >
+              <button
+                type="button"
+                class="dest-head"
+                :aria-expanded="isDestinationOpen(destination)"
+                @click="handleDestinationHeaderClick(destination)"
+              >
+                <span class="dest-name">{{ formatStationName(destination) }}</span>
+                <i class="ri-arrow-down-s-line dest-chevron" aria-hidden="true"></i>
+                <span v-if="getDestinationMetadata(destination)" class="dest-badges">
+                  <span
+                    v-if="getDestinationMetadata(destination)?.type"
+                    :class="['badge', 'type-badge', getDestinationMetadata(destination)?.type]"
+                  >
+                    <i :class="getTypeIcon(getDestinationMetadata(destination)?.type)" aria-hidden="true"></i>
+                    {{ getTypeLabel(getDestinationMetadata(destination)?.type) }}
+                  </span>
+                  <span class="badge region-badge">
+                    {{ getRegionLabel(getDestinationMetadata(destination)?.region) }}
+                  </span>
+                </span>
+                <span class="dest-meta">
+                  <span class="dest-first">dès <b>{{ formatTime(groupedResults[destination][0].departureTime) }}</b></span>
+                  <span class="dest-count">{{ groupedResults[destination].length }} {{ groupedResults[destination].length > 1 ? 'trains' : 'train' }}</span>
+                </span>
+              </button>
+
+              <div v-if="isDestinationOpen(destination)" class="dest-body">
+                <p v-if="!hasCoordinatesForDestination(destination)" class="missing-station-notice">
+                  <i class="ri-map-pin-line" aria-hidden="true"></i>
+                  Cette destination n'est pas renseignée dans les données de la SNCF et n'est pas visible sur la carte
+                </p>
+
+                <ul role="list" class="trains-list">
+                  <li v-for="train in groupedResults[destination]" :key="train.trainId" :class="['train', train.status]">
+                    <span class="train-schedule">
+                      <b>{{ formatTime(train.departureTime) }}</b>
+                      <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                      <b>{{ formatTime(train.arrivalTime, true, train.departureTime) }}</b>
+                    </span>
+                    <span class="train-duration">
+                      <i class="ri-timer-line" aria-hidden="true"></i>
+                      {{ train.duration }}
+                    </span>
+                    <span class="train-number">
+                      <i class="ri-train-line" aria-hidden="true"></i>
+                      {{ train.trainId }}
+                    </span>
+                    <span class="train-status">
+                      <button
+                        v-if="train.status === 'available'"
+                        type="button"
+                        class="booking-link"
+                        @click.stop="showBookingModal(train)"
+                      >
+                        <i class="ri-external-link-line" aria-hidden="true"></i>
+                        Réserver
+                      </button>
+                      <span v-else :class="['status-badge', train.status]">
+                        {{ getStatusText(train.status) }}
+                      </span>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </section>
+
+          <div ref="resultsMapRef" class="results-map">
+            <MapView
+              ref="mapViewRef"
+              :search-results="displayedResults"
+              :grouped-results="groupedResults"
+              @destination-selected="scrollToDestination"
+            />
+          </div>
         </div>
       </div>
     </ClientOnly>
@@ -265,7 +244,8 @@
 import { format } from 'date-fns'
 import type { Station, TGVMaxAvailability, SearchParams } from '~/types/global'
 import { staticCoordinates } from '~/utils/station-coordinates'
-import { getStationMetadata, typeLabels, regionLabels } from '~/utils/station-categories'
+import { getStationMetadata, typeLabels, typeIcons, regionLabels } from '~/utils/station-categories'
+import { formatStationName } from '~/utils/format-station'
 import type { DestinationType, RegionType } from '~/utils/station-categories'
 
 const searchStore = useSearchStore()
@@ -288,7 +268,6 @@ const mapViewRef = ref()
 const resultsMapRef = ref()
 const destinationRefs = ref<Record<string, HTMLElement>>({})
 const highlightedDestination = ref<string | null>(null)
-const isLoadingMap = ref(false)
 const bookingModalVisible = ref(false)
 const pendingBookingTrain = ref<TGVMaxAvailability | null>(null)
 const openDestinations = ref<Set<string>>(new Set())
@@ -360,7 +339,19 @@ const groupedResults = computed(() => {
   return grouped
 })
 
-const destinationsCount = computed(() => Object.keys(groupedResults.value).length)
+const sortedDestinations = computed(() => Object.keys(groupedResults.value).sort())
+const destinationsCount = computed(() => sortedDestinations.value.length)
+
+// Nombre de destinations par type dans les résultats de la recherche (affiché sur les filtres)
+const typeCounts = computed(() => {
+  const counts: Partial<Record<DestinationType, number>> = {}
+  const destinations = new Set(searchResults.value.map(train => train.arrivalStation.name))
+  destinations.forEach(destination => {
+    const type = getStationMetadata(destination)?.type
+    if (type) counts[type] = (counts[type] || 0) + 1
+  })
+  return counts
+})
 const totalTrainsCount = computed(() => searchResults.value.length)
 
 
@@ -476,6 +467,11 @@ const getTypeLabel = (type: DestinationType | undefined) => {
   return typeLabels[type] || ''
 }
 
+const getTypeIcon = (type: DestinationType | undefined) => {
+  if (!type) return ''
+  return typeIcons[type] || ''
+}
+
 const getRegionLabel = (region: RegionType | undefined) => {
   if (!region) return ''
   return regionLabels[region as RegionType] || ''
@@ -509,7 +505,7 @@ const scrollToDestination = async (destination: string) => {
     setTimeout(() => {
       element.scrollIntoView({
         behavior: 'smooth',
-        block: 'start'
+        block: 'nearest'
       })
 
       highlightedDestination.value = destination
@@ -574,8 +570,9 @@ const locateDestinationOnMap = (destination: string) => {
     // Utiliser le premier train pour localiser la destination
     mapViewRef.value.highlightTrain(trains[0])
 
-    // Scroller vers la carte
-    if (resultsMapRef.value) {
+    // Scroller vers la carte uniquement quand elle n'est pas affichée à côté de la liste (mobile et tablette)
+    const isStacked = window.matchMedia('(max-width: 1020px)').matches
+    if (isStacked && resultsMapRef.value) {
       resultsMapRef.value.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
@@ -606,11 +603,6 @@ const proceedToBooking = () => {
   closeBookingModal()
 }
 
-watch(() => mapViewRef.value?.isLoadingCoordinates, (loading) => {
-  if (loading !== undefined) {
-    isLoadingMap.value = loading
-  }
-}, { immediate: true })
 </script>
 
 <style lang="scss" scoped>

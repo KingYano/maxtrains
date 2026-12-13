@@ -1,26 +1,12 @@
 <template>
-  <div class="filter-chips">
-    <div class="filter-section">
-      <h3 class="filter-title">Filtrer par destination :</h3>
-
-      <!-- Filtres par Type -->
-      <div class="chips-container">
-        <button
-          v-for="(label, type) in typeFilters"
-          :key="type"
-          :class="['chip', { active: selectedTypes.includes(type) }]"
-          @click="toggleType(type)"
-        >
-          {{ label }}
-        </button>
+  <div class="filters">
+    <div class="filters-top">
+      <div class="filters-heading">
+        <slot name="heading" />
       </div>
-    </div>
 
-    <div class="filter-section" v-if="showRegionFilter">
-      <h3 class="filter-title">Filtrer par région :</h3>
-
-      <!-- MultiSelect pour Régions -->
       <MultiSelect
+        v-if="showRegionFilter"
         v-model="selectedRegions"
         :options="allRegions"
         placeholder="Toutes les régions"
@@ -28,11 +14,30 @@
       />
     </div>
 
-    <!-- Clear filters button -->
-    <div v-if="hasActiveFilters" class="clear-filters">
-      <button @click="clearFilters" class="clear-btn">
-        <i class="ri-close-circle-line"></i>
-        Effacer tous les filtres
+    <div class="filter-bar" role="group" aria-label="Filtrer par type de destination">
+      <span class="filter-label">
+        <i class="ri-equalizer-line" aria-hidden="true"></i>
+        Filtrer :
+      </span>
+
+      <div class="chips-container">
+        <button
+          v-for="(label, type) in typeFilters"
+          :key="type"
+          type="button"
+          :class="['chip', { active: selectedTypes.includes(type), empty: !countFor(type) }]"
+          :aria-pressed="selectedTypes.includes(type)"
+          @click="toggleType(type)"
+        >
+          <i :class="typeIcons[type]" aria-hidden="true"></i>
+          {{ label }}
+          <span class="chip-count" :aria-label="`${countFor(type)} destinations`">{{ countFor(type) }}</span>
+        </button>
+      </div>
+
+      <button v-if="hasActiveFilters" type="button" class="clear-btn" @click="clearFilters">
+        <i class="ri-close-line" aria-hidden="true"></i>
+        Effacer
       </button>
     </div>
   </div>
@@ -41,10 +46,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { DestinationType, RegionType } from '~/utils/station-categories'
-import { typeLabels, regionLabels } from '~/utils/station-categories'
+import { typeLabels, typeIcons, regionLabels } from '~/utils/station-categories'
 
 const props = defineProps<{
   showRegionFilter?: boolean
+  // Nombre de destinations par type dans les résultats courants
+  counts?: Partial<Record<DestinationType, number>>
 }>()
 
 const emit = defineEmits<{
@@ -63,9 +70,11 @@ const typeFilters = computed(() => ({
   etranger: typeLabels.etranger,
 }))
 
+const countFor = (type: DestinationType) => props.counts?.[type] ?? 0
+
 // Toutes les régions (sans international et corse)
 const allRegions = computed(() => {
-  const all = { ...regionLabels }
+  const all: Record<string, string> = { ...regionLabels }
   delete all.international
   delete all.corse
   return all
