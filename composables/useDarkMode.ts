@@ -1,7 +1,7 @@
 const isDark = ref(false)
 
 const updateTheme = () => {
-  if (process.client) {
+  if (import.meta.client) {
     if (isDark.value) {
       document.documentElement.classList.add('dark')
       document.documentElement.setAttribute('data-theme', 'dark')
@@ -15,13 +15,13 @@ const updateTheme = () => {
 const toggleDarkMode = () => {
   isDark.value = !isDark.value
   updateTheme()
-  if (process.client) {
+  if (import.meta.client) {
     localStorage.setItem('maxtrains-dark-mode', isDark.value.toString())
   }
 }
 
 const initializeDarkMode = () => {
-  if (process.client) {
+  if (import.meta.client) {
     const savedTheme = localStorage.getItem('maxtrains-dark-mode')
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     

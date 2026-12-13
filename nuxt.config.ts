@@ -2,8 +2,21 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@pinia/nuxt'],
-  css: ['~/assets/css/main.css', '~/assets/scss/map-styles.scss', 'remixicon/fonts/remixicon.css', 'leaflet/dist/leaflet.css'],
+  css: [
+    '@fontsource-variable/bricolage-grotesque/index.css',
+    '@fontsource-variable/instrument-sans/index.css',
+    'remixicon/fonts/remixicon.css',
+    'leaflet/dist/leaflet.css',
+    '~/assets/css/main.css'
+  ],
   ssr: false,
+  vite: {
+    // Pré-optimise ces dépendances : sinon Vite les découvre au premier chargement en dev,
+    // recharge Vue en double et affiche une erreur 500 jusqu'au rafraîchissement
+    optimizeDeps: {
+      include: ['leaflet', 'date-fns', 'date-fns/locale', '@vue/devtools-core', '@vue/devtools-kit']
+    }
+  },
   app: {
     head: {
       title: 'MaxTrains - Recherche TGVmax Gratuit en Temps Réel',

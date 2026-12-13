@@ -20,7 +20,7 @@ Application moderne pour trouver vos places TGVmax gratuites (0€) instantaném
 
 ## 🛠️ Stack technique
 
-- **Framework** : Nuxt.js 3 (Vue.js)
+- **Framework** : Nuxt 4 (Vue.js)
 - **State Management** : Pinia (store global)
 - **Styling** : CSS personnalisé avec CSS variables (dark mode)
 - **APIs** : SNCF OpenDataSoft (gares) + Navitia (trains)
