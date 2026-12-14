@@ -3,10 +3,10 @@
     <section class="hero">
       <div class="hero-text">
         <h1 class="page-title">
-          Trouvez vos places <em>TGVmax</em> en temps réel
+          Trouvez vos places <em>TGVmax</em> disponibles
         </h1>
         <p class="page-subtitle">
-          Vérifiez les disponibilités TGVmax instantanément sur toutes les lignes françaises
+          Les trains à 0 € depuis votre gare, sur une liste et une carte. Disponibilités publiées par la SNCF chaque matin.
         </p>
       </div>
 

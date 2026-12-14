@@ -11,7 +11,7 @@
             height="36"
           />
           <p class="header-title">MaxTrains</p>
-          <p class="header-subtitle">Disponibilités TGVmax en temps réel</p>
+          <p class="header-subtitle">Places TGVmax à 0 €</p>
         </NuxtLink>
         <DarkModeToggle />
       </div>
