@@ -1,96 +1,94 @@
-# 🚄 MaxTrains - Recherche TGVmax en temps réel
+# MaxTrains
 
-Application moderne pour trouver vos places TGVmax gratuites (0€) instantanément sur toutes les lignes françaises.
+Trouver les trains à 0 € disponibles avec un abonnement MAX JEUNE ou MAX SENIOR (TGVmax), depuis sa gare, sur une liste et sur une carte.
 
-## ✅ **Application fonctionnelle !**
+**Site : [maxtrains.fr](https://maxtrains.fr)**
 
-✨ **Accessible sur : maxtrains.fr**
+![MaxTrains, recherche de places TGVmax disponibles](public/images/og-maxtrains.png)
 
-## 🚀 Fonctionnalités implémentées
+## Ce que fait le site
 
-- ✅ **Interface moderne** : Design épuré avec dark mode
-- ✅ **Recherche TGVmax** : Formulaire complet avec autocomplete gares
-- ✅ **Historique de recherche** : Sauvegarde des 10 dernières recherches (Pinia + localStorage)
-- ✅ **Données API** : Intégration SNCF OpenDataSoft + Navitia avec fallback mock
-- ✅ **Résultats visuels** : Trains groupés par destination avec statuts colorés
-- ✅ **Responsive design** : Optimisé mobile et desktop
-- ✅ **Accessibilité** : ARIA, WCAG, navigation clavier
-- ✅ **Toast notifications** : Messages de succès/erreur
-- ✅ **SEO optimisé** : Meta tags, OpenGraph, favicon
+- **Recherche par gare de départ et par date.** La destination est facultative : sans destination, le site liste toutes les villes joignables à 0 € ce jour-là.
+- **Résultats groupés par destination**, avec les horaires, la durée du trajet, la région et un type de destination (plage, montagne, parc d'attractions, étranger).
+- **Filtres** par type de destination et par région.
+- **Carte** des destinations accessibles, avec les tracés depuis la gare de départ (Leaflet).
+- **Lien de réservation** : chaque train renvoie vers la recherche correspondante sur SNCF Connect, où se fait la réservation.
+- **Historique** des 10 dernières recherches, gardé dans le navigateur (localStorage).
+- Thème clair et sombre, version mobile, navigation au clavier.
 
-## 🛠️ Stack technique
+## Données utilisées
 
-- **Framework** : Nuxt 4 (Vue.js)
-- **State Management** : Pinia (store global)
-- **Styling** : CSS personnalisé avec CSS variables (dark mode)
-- **APIs** : SNCF OpenDataSoft (gares) + Navitia (trains)
-- **TypeScript** : Support complet avec types stricts
-- **Icons** : Remix Icon
+Le site n'utilise que des données ouvertes publiées par la SNCF sur [ressources.data.sncf.com](https://ressources.data.sncf.com). Aucune clé d'API n'est nécessaire.
 
-## 📋 Installation
+| Jeu de données | Producteur | Utilisation |
+| --- | --- | --- |
+| [Disponibilité à 30 jours de places MAX JEUNE et MAX SENIOR ouvertes à la réservation](https://ressources.data.sncf.com/explore/dataset/tgvmax/) (`tgvmax`) | SNCF Voyageurs | Trains disponibles et liste des gares de l'autocomplétion |
+| [Gares de voyageurs](https://ressources.data.sncf.com/explore/dataset/gares-de-voyageurs/) (`gares-de-voyageurs`) | SNCF Gares & Connexions | Coordonnées des gares absentes du fichier local, pour la carte |
 
-### 1. **L'application est déjà lancée !**
-Le serveur de développement tourne sur **votre local**
+Les deux jeux sont publiés sous [licence ODbL](https://data.sncf.com/pages/licence) (Open Database License).
 
-### 2. Configuration API SNCF (optionnelle)
-Pour les données temps réel, créer un fichier `.env` :
+La SNCF met à jour le jeu `tgvmax` chaque jour en début de matinée. Le site affiche les données telles qu'elles sont publiées. Elles peuvent donc être en retard sur la réalité : seul SNCF Connect fait foi au moment de réserver.
+
+Les coordonnées de la plupart des gares, leur région et leur type de destination sont rangés dans `utils/station-coordinates.ts` et `utils/station-categories.ts`.
+
+## Site non officiel
+
+MaxTrains est un projet personnel, gratuit et indépendant. Il n'a aucun lien avec SNCF Voyageurs ni avec SNCF Connect. TGVmax, MAX JEUNE, MAX SENIOR, TGV INOUI et SNCF Connect sont des marques de leurs propriétaires respectifs, citées uniquement pour décrire le service.
+
+## Stack technique
+
+- [Nuxt 4](https://nuxt.com) (Vue 3, TypeScript), avec rendu serveur et pages pré-générées pour le référencement
+- [Pinia](https://pinia.vuejs.org) pour l'état de la recherche et l'historique
+- [Leaflet](https://leafletjs.com) pour la carte
+- SCSS et variables CSS pour le thème
+- [Remix Icon](https://remixicon.com) pour les icônes
+- Hébergement sur Vercel
+
+## Lancer le projet en local
+
+Il faut Node.js 20.19 ou plus, ou 22.12 ou plus (Vite 7 l'exige).
+
 ```bash
-cp .env.example .env
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Puis ajouter votre token SNCF :
-```env
-SNCF_API_KEY=votre_token_sncf_ici
+Autres commandes :
+
+```bash
+npm run build      # compilation pour la production
+npm run preview    # aperçu de la version compilée
 ```
 
-**Obtenir un token** : [SNCF Numerique](https://numerique.sncf.com/startup/api/token-developpeur/)
-
-> **Note** : Sans token, l'application utilise des données mock réalistes
-
-## 🎯 Utilisation
-
-1. **Rechercher** : Entrer une gare de départ et une date
-2. **Consulter** : Voir les résultats avec disponibilités colorées  
-3. **Réserver** : Cliquer sur "🎫 Réserver" pour aller sur SNCF Connect
-
-## 📁 Structure
+## Structure
 
 ```
 maxtrains/
-├── pages/index.vue                    # Page principale avec formulaire de recherche
-├── layouts/default.vue                # Layout avec header et dark mode toggle
-├── components/                        # Composants modulaires
-│   ├── DarkModeToggle/               # Toggle clair/sombre
-│   ├── SearchHistory/                # Historique des recherches (Pinia)
-│   ├── SkeletonLoader/               # Loading states
-│   ├── StationAutocomplete/          # Autocomplete gares SNCF
-│   └── Toast/                        # Notifications
-├── stores/search.ts                   # Store Pinia (historique + résultats)
-├── composables/                       # Composables Vue
-│   ├── useDarkMode.ts                # Gestion du dark mode
-│   └── useToast.ts                   # Système de notifications
-├── server/api/                        # APIs serveur
-│   ├── stations/search.get.ts        # Recherche gares OpenDataSoft
-│   └── tgvmax/search.post.ts         # Recherche trains TGVmax
-├── types/                            # Types TypeScript
-├── assets/css/main.css               # Styles avec CSS variables
-└── nuxt.config.ts                    # Configuration Nuxt + Pinia
+├── pages/
+│   ├── index.vue                  # Recherche, résultats, filtres et carte
+│   └── mentions-legales.vue
+├── layouts/default.vue            # En-tête, pied de page, thème
+├── components/
+│   ├── StationAutocomplete/       # Champ gare avec autocomplétion
+│   ├── FilterChips/               # Filtres par type et par région
+│   ├── MultiSelect/
+│   ├── MapView/                   # Carte Leaflet des destinations
+│   ├── SearchHistory/             # Dernières recherches
+│   ├── DarkModeToggle/
+│   ├── Footer/
+│   ├── Modal/
+│   ├── SkeletonLoader/
+│   └── Toast/
+├── server/
+│   ├── api/
+│   │   ├── tgvmax/search.post.ts      # Trains disponibles (jeu tgvmax)
+│   │   ├── stations/search.get.ts     # Autocomplétion des gares
+│   │   └── stations/coordinates.post.ts
+│   └── utils/station-reference.ts     # Coordonnées depuis « Gares de voyageurs », cache 24 h
+├── stores/search.ts               # Store Pinia
+├── composables/                   # Thème sombre, notifications
+├── utils/                         # Coordonnées, régions et types des gares
+├── types/
+├── public/                        # Favicon, images, robots.txt, sitemap.xml
+└── nuxt.config.ts
 ```
-
-## 🔧 Commandes
-
-```bash
-# Développement (déjà lancé)
-npm run dev
-
-# Build production
-npm run build
-
-# Preview production
-npm run preview
-```
-
-
----
-
-**MaxTrains** - Votre assistant TGVmax fonctionnel ! 🚄✨
