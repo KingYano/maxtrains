@@ -1,6 +1,29 @@
 import { format } from 'date-fns'
 import type { TGVMaxAvailability } from '~/types/tgvmax'
 
+// Les heures du jeu tgvmax sont en heure de Paris, mais le serveur de production (Vercel) tourne en UTC :
+// lues telles quelles, elles s'affichaient avec 1 h de trop en hiver et 2 h en été.
+// On calcule donc le décalage de Paris à cette date pour obtenir le bon instant.
+function parisTimeToDate(date: string, time: string): Date {
+  const asUtc = new Date(`${date}T${time}:00Z`)
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Europe/Paris',
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+      .formatToParts(asUtc)
+      .map((part) => [part.type, part.value])
+  )
+  const parisWallClockAsUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute)
+  const parisOffsetMs = parisWallClockAsUtc - asUtc.getTime()
+  return new Date(asUtc.getTime() - parisOffsetMs)
+}
+
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   
@@ -103,8 +126,8 @@ async function searchTGVMaxForStation(departureStation: string, arrivalStation?:
         
         if (!fields.heure_depart || !fields.heure_arrivee) return null
         
-        const departureDateTime = new Date(`${fields.date}T${fields.heure_depart}:00`)
-        let arrivalDateTime = new Date(`${fields.date}T${fields.heure_arrivee}:00`)
+        const departureDateTime = parisTimeToDate(fields.date, fields.heure_depart)
+        const arrivalDateTime = parisTimeToDate(fields.date, fields.heure_arrivee)
         
         if (arrivalDateTime.getTime() <= departureDateTime.getTime()) {
           arrivalDateTime.setDate(arrivalDateTime.getDate() + 1)
